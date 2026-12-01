@@ -3,7 +3,7 @@ import type { TaskItem } from './types/TaskItem'
 import { useEffect, useState } from 'react';
 import TaskList from "./components/TaskList";
 import TaskForm from "./components/TaskForm";
-import { fetchTasks, updateTask } from './Services/taskAPI';
+import { fetchTasks, updateTask, createTask, deleteTask } from './Services/taskAPI';
 
 function App() {
 
@@ -51,17 +51,25 @@ function App() {
     }
   }
 
-  function addTask(title: string) {
+  async function addTask(title: string): Promise<void> {
+    const savedtask = await createTask(title);
 
     setTasks((currentTasks) => [
       ...currentTasks,
-      {
-        id: Math.max(0, ...currentTasks.map((task) => task.id)) + 1,
-        title: title,
-        isCompleted: false
-      }
-    ])
+      savedtask
+    ]);
   }
+
+  async function handleDeleteTask(id: number) {
+    try {
+      await deleteTask(id);
+      setTasks((currentTasks) => currentTasks.filter((task) => task.id !== id));
+    }
+    catch (error) {
+      console.error('Failed to delete task!', error);
+    }
+  }
+
   return (
 
     <main>
@@ -70,7 +78,7 @@ function App() {
 
       <TaskForm onAdd={addTask}></TaskForm>
 
-      <TaskList tasks={tasks} onToggle={toggleTask}></TaskList>
+      <TaskList tasks={tasks} onToggle={toggleTask} onDelete={handleDeleteTask}></TaskList>
     </main>
 
   )
