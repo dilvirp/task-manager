@@ -8,6 +8,11 @@ import { fetchTasks, updateTask, createTask, deleteTask } from './Services/taskA
 function App() {
 
   const [tasks, setTasks] = useState<TaskItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [pendingTaskId, setPendingTaskId] = useState<number | null>(null);
+
 
   useEffect(() => {
     async function loadTasks() {
@@ -17,6 +22,10 @@ function App() {
       }
       catch (error) {
         console.error(error);
+        setLoadError('Failed to load tasks. Please try again.');
+      }
+      finally {
+        setIsLoading(false);
       }
     }
 
@@ -26,7 +35,14 @@ function App() {
   async function toggleTask(id: number) {
     const task = tasks.find((task) => task.id === id);
 
+
+
+
     if (!task) {
+      return;
+    }
+
+    if (pendingTaskId !== null) {
       return;
     }
 
@@ -35,6 +51,7 @@ function App() {
       isCompleted: !task.isCompleted
     }
 
+    setPendingTaskId(id);
     try {
 
       const savedTask = await updateTask(updatedTask);
@@ -48,6 +65,10 @@ function App() {
 
     catch (error) {
       console.error(error);
+      setActionError('Failed to update task. Please try again.');
+    }
+    finally {
+      setPendingTaskId(null);
     }
   }
 
@@ -61,12 +82,23 @@ function App() {
   }
 
   async function handleDeleteTask(id: number) {
+
+    if (pendingTaskId !== null) {
+      return;
+    }
+
+    setActionError(''); 
+    setPendingTaskId(id);
     try {
       await deleteTask(id);
       setTasks((currentTasks) => currentTasks.filter((task) => task.id !== id));
     }
     catch (error) {
       console.error('Failed to delete task!', error);
+      setActionError('Failed to delete task. Please try again.')
+    }
+    finally {
+      setPendingTaskId(null);
     }
   }
 
@@ -78,7 +110,17 @@ function App() {
 
       <TaskForm onAdd={addTask}></TaskForm>
 
-      <TaskList tasks={tasks} onToggle={toggleTask} onDelete={handleDeleteTask}></TaskList>
+      {actionError && <p role='alert'> {actionError} </p>}
+      {isLoading ? (
+        <p role='status'> Loading tasks...</p>) : loadError ? (
+          <p role='alert'> {loadError} </p>
+        ) : tasks.length === 0 ? (
+          <p role='status'> No tasks found. Add a task to get started!</p>
+        ) :
+        (
+          <TaskList tasks={tasks} onToggle={toggleTask} onDelete={handleDeleteTask} pendingTaskId={pendingTaskId}></TaskList>
+        )
+      }
     </main>
 
   )
