@@ -1,31 +1,55 @@
 import './App.css'
 import type { TaskItem } from './types/TaskItem'
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import TaskList from "./components/TaskList";
 import TaskForm from "./components/TaskForm";
+import { fetchTasks, updateTask } from './Services/taskAPI';
 
 function App() {
 
-  const [tasks, setTasks] = useState<TaskItem[]>([
-    {
-      id: 1,
-      title: "Connect to the backend",
-      isCompleted: false
-    },
-    {
-      id: 2,
-      title: "TaskItem test in React",
-      isCompleted: true
-    }]);
+  const [tasks, setTasks] = useState<TaskItem[]>([]);
 
-  function toggleTask(id: number) {
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task.id === id ? { ...task, isCompleted: !task.isCompleted } : task
-      )
-    )
+  useEffect(() => {
+    async function loadTasks() {
+      try {
+        const savedTasks = await fetchTasks();
+        setTasks(savedTasks);
+      }
+      catch (error) {
+        console.error(error);
+      }
+    }
+
+    loadTasks();
+  }, []);
+
+  async function toggleTask(id: number) {
+    const task = tasks.find((task) => task.id === id);
+
+    if (!task) {
+      return;
+    }
+
+    const updatedTask = {
+      ...task,
+      isCompleted: !task.isCompleted
+    }
+
+    try {
+
+      const savedTask = await updateTask(updatedTask);
+      setTasks((currentTasks) => currentTasks.map((task) => {
+        if (task.id === savedTask.id) {
+          return savedTask;
+        }
+        return task;
+      }));
+    }
+
+    catch (error) {
+      console.error(error);
+    }
   }
-
 
   function addTask(title: string) {
 
