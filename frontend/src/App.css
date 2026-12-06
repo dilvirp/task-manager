@@ -103,3 +103,19 @@
   background-color: #fef3c7;
   color: #92400e;
 }
+
+.task-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.task-filters button {
+  padding: 8px 12px;
+}
+
+.task-filters button[aria-pressed="true"] {
+  background-color: #dcfce7;
+  color: #166534;
+}

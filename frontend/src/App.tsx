@@ -10,12 +10,15 @@ import {
   deleteTask,
 } from "./Services/taskAPI";
 
+type TaskFilter = "all" | "pending" | "completed";
+
 function App() {
   const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
   const [pendingTaskId, setPendingTaskId] = useState<number | null>(null);
+  const [filter, setFilter] = useState<TaskFilter>("all");
 
   useEffect(() => {
     async function loadTasks() {
@@ -129,7 +132,17 @@ function App() {
       setPendingTaskId(null);
     }
   }
+  const filteredTask = tasks.filter((task) => {
+    if (filter === "pending") {
+      return !task.isCompleted;
+    }
 
+    if (filter === "completed") {
+      return task.isCompleted;
+    }
+
+    return true;
+  });
   return (
     <main className="app-container">
       <h1>Task Manager</h1>
@@ -137,6 +150,31 @@ function App() {
 
       <TaskForm onAdd={addTask}></TaskForm>
 
+      <div className="task-filters" role="group" aria-label="filter tasks">
+        <button
+          type="button"
+          onClick={() => setFilter("all")}
+          aria-pressed={filter === "all"}
+        >
+          All
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setFilter("pending")}
+          aria-pressed={filter === "pending"}
+        >
+          Pending
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setFilter("completed")}
+          aria-pressed={filter === "completed"}
+        >
+          Completed
+        </button>
+      </div>
       {actionError && <p role="alert"> {actionError} </p>}
       {isLoading ? (
         <p role="status"> Loading tasks...</p>
@@ -144,9 +182,12 @@ function App() {
         <p role="alert"> {loadError} </p>
       ) : tasks.length === 0 ? (
         <p role="status"> No tasks found. Add a task to get started!</p>
+      ) : filteredTask.length === 0 ? (
+        <p>No {filter} tasks to show.</p>
       ) : (
         <TaskList
-          tasks={tasks}
+          key={filter}
+          tasks={filteredTask}
           onToggle={toggleTask}
           onDelete={handleDeleteTask}
           pendingTaskId={pendingTaskId}
