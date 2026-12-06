@@ -131,7 +131,7 @@ function App() {
   }
 
   return (
-    <main>
+    <main className="app-container">
       <h1>Task Manager</h1>
       <p>Create, Organize, and complete your tasks.</p>
 

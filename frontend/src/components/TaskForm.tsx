@@ -11,6 +11,7 @@ export default function TaskForm({ onAdd }: TaskFormProps) {
 
   return (
     <form
+      className="task-form"
       onSubmit={async (event) => {
         event.preventDefault();
 
@@ -41,7 +42,6 @@ export default function TaskForm({ onAdd }: TaskFormProps) {
         disabled={isSubmitting}
         onChange={(event) => setNewTitle(event.target.value)}
       ></input>
-      <p>{newTitle}</p>
 
       <button type="submit" disabled={isSubmitting}>
         {isSubmitting ? "Adding..." : "Add Task"}
