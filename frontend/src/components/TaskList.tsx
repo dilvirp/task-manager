@@ -48,9 +48,20 @@ export default function TaskList({
           <div className="task-details">
             {editingTaskId === task.id ? (
               <input
+                autoFocus
                 aria-label="Edit task title"
                 value={draftTitle}
                 onChange={(event) => setDraftTitle(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    saveEditing();
+                  }
+
+                  if (event.key === "Escape") {
+                    cancelEditing();
+                  }
+                }}
                 maxLength={100}
                 disabled={pendingTaskId !== null}
               ></input>
