@@ -19,6 +19,7 @@ function App() {
   const [actionError, setActionError] = useState("");
   const [pendingTaskId, setPendingTaskId] = useState<number | null>(null);
   const [filter, setFilter] = useState<TaskFilter>("all");
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     async function loadTasks() {
@@ -133,6 +134,13 @@ function App() {
     }
   }
   const filteredTask = tasks.filter((task) => {
+    const matchesSearch = task.title
+      .toLowerCase()
+      .includes(searchTerm.trim().toLowerCase());
+
+    if (!matchesSearch) {
+      return false;
+    }
     if (filter === "pending") {
       return !task.isCompleted;
     }
@@ -154,6 +162,13 @@ function App() {
 
       <TaskForm onAdd={addTask}></TaskForm>
 
+      <label htmlFor="task-search">Search Task</label>
+      <input
+        id="task-search"
+        type="search"
+        value={searchTerm}
+        onChange={(event) => setSearchTerm(event.target.value)}
+      ></input>
       <div className="task-filters" role="group" aria-label="filter tasks">
         <button
           type="button"
@@ -187,10 +202,15 @@ function App() {
       ) : tasks.length === 0 ? (
         <p role="status"> No tasks found. Add a task to get started!</p>
       ) : filteredTask.length === 0 ? (
-        <p>No {filter} tasks to show.</p>
+        <p>
+          {" "}
+          {searchTerm.trim() !== ""
+            ? "No task match your search and selected filter."
+            : `No  ${filter} tasks to show`}
+        </p>
       ) : (
         <TaskList
-          key={filter}
+          key={`${filter}:${searchTerm}`}
           tasks={filteredTask}
           onToggle={toggleTask}
           onDelete={handleDeleteTask}
