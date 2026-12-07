@@ -162,13 +162,16 @@ function App() {
 
       <TaskForm onAdd={addTask}></TaskForm>
 
-      <label htmlFor="task-search">Search Task</label>
-      <input
-        id="task-search"
-        type="search"
-        value={searchTerm}
-        onChange={(event) => setSearchTerm(event.target.value)}
-      ></input>
+      <div className="task-search">
+        <label htmlFor="task-search">Search Task</label>
+        <input
+          id="task-search"
+          type="search"
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+        ></input>
+      </div>
+
       <div className="task-filters" role="group" aria-label="filter tasks">
         <button
           type="button"

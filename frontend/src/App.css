@@ -119,3 +119,16 @@
   background-color: #dcfce7;
   color: #166534;
 }
+
+.task-search {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.task-search input {
+  padding: 10px 12px;
+  border: 1px solid #9ca3af;
+  border-radius: 6px;
+}
