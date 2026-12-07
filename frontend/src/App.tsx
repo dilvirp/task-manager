@@ -143,6 +143,10 @@ function App() {
 
     return true;
   });
+
+  const totalCount = tasks.length;
+  const completedCount = tasks.filter((task) => task.isCompleted).length;
+  const pendingCount = tasks.filter((task) => !task.isCompleted).length;
   return (
     <main className="app-container">
       <h1>Task Manager</h1>
@@ -156,7 +160,7 @@ function App() {
           onClick={() => setFilter("all")}
           aria-pressed={filter === "all"}
         >
-          All
+          All ({totalCount})
         </button>
 
         <button
@@ -164,7 +168,7 @@ function App() {
           onClick={() => setFilter("pending")}
           aria-pressed={filter === "pending"}
         >
-          Pending
+          Pending ({pendingCount})
         </button>
 
         <button
@@ -172,7 +176,7 @@ function App() {
           onClick={() => setFilter("completed")}
           aria-pressed={filter === "completed"}
         >
-          Completed
+          Completed ({completedCount})
         </button>
       </div>
       {actionError && <p role="alert"> {actionError} </p>}
@@ -197,4 +201,5 @@ function App() {
     </main>
   );
 }
+
 export default App;
